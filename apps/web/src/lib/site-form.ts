@@ -14,7 +14,6 @@ export const siteSchema = z.object({
   githubUrl: text,
   portfolioUrl: text,
   footerNote: text,
-  footerYear: z.number().nullable(),
   featuredPostId: text,
 })
 
@@ -43,15 +42,9 @@ export function toSiteSettings(form: SiteForm) {
     }
   }
 
-  const year = form.footerYear.trim()
-
-  if (year && !/^(20\d\d|2100)$/.test(year)) {
-    return { error: 'O ano precisa estar entre 2000 e 2100.' }
-  }
-
   const values = Object.fromEntries(
     Object.entries(form).map(([key, value]) => [key, value.trim() || null]),
   )
 
-  return { settings: siteSchema.parse({ ...values, footerYear: year ? Number(year) : null }) }
+  return { settings: siteSchema.parse(values) }
 }

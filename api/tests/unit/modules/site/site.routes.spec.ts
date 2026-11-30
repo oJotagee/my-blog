@@ -17,7 +17,6 @@ const fullSite = {
   githubUrl: 'https://github.com/example',
   portfolioUrl: 'https://example.com',
   footerNote: 'Escrevendo para aprender.',
-  footerYear: 2026,
   featuredPostId: null,
 }
 

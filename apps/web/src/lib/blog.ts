@@ -86,7 +86,6 @@ const siteSchema = z.object({
   githubUrl: text,
   portfolioUrl: text,
   footerNote: text,
-  footerYear: z.number().nullable(),
   featuredPost: postSchema.nullable(),
 })
 
@@ -114,7 +113,6 @@ export async function getSite() {
     authorName: site.authorName ?? 'João Guilherme',
     city: site.city ?? 'Itapetininga, SP',
     footerNote: site.footerNote,
-    footerYear: site.footerYear ?? new Date().getFullYear(),
     githubUrl: site.githubUrl ?? 'https://github.com/oJotagee',
     portfolioUrl: site.portfolioUrl ?? 'https://joaoguilherme.website/pt',
   }

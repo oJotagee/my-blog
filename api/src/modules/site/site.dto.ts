@@ -20,7 +20,6 @@ export const siteBody = z.object({
   githubUrl: url,
   portfolioUrl: url,
   footerNote: text(160),
-  footerYear: z.number().int().min(2000).max(2100).nullable(),
   featuredPostId: z.uuid().nullable(),
 })
 
@@ -36,7 +35,6 @@ export const emptySite: SiteBody = {
   githubUrl: null,
   portfolioUrl: null,
   footerNote: null,
-  footerYear: null,
   featuredPostId: null,
 }
 

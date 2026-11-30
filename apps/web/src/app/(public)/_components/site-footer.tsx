@@ -3,7 +3,7 @@ import { ArrowUpRightIcon } from 'lucide-react'
 import type { Site } from '@/lib/blog'
 
 export function SiteFooter({ site }: { site: Site }) {
-  const signature = [site.authorName, site.city, site.footerYear].join(' · ')
+  const signature = [site.authorName, site.city, new Date().getFullYear()].join(' · ')
 
   return (
     <footer className="mx-auto w-full max-w-6xl px-5 pt-20 pb-8 sm:px-6">

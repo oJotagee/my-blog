@@ -14,7 +14,6 @@ const settings: SiteSettings = {
   githubUrl: 'https://github.com/x',
   portfolioUrl: null,
   footerNote: null,
-  footerYear: 2026,
   featuredPostId: null,
 }
 
@@ -23,11 +22,9 @@ describe('site form', () => {
     expect(toSiteSettings(toSiteForm(settings))).toEqual({ settings })
   })
 
-  test('rejects bad addresses and years', () => {
+  test('rejects bad addresses', () => {
     const form = toSiteForm(settings)
 
     expect(toSiteSettings({ ...form, portfolioUrl: 'meusite' }).error).toContain('portfólio')
-
-    expect(toSiteSettings({ ...form, footerYear: '1999' }).error).toContain('ano')
   })
 })

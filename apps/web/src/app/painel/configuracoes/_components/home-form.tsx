@@ -52,7 +52,6 @@ const GROUPS: { title: string; fields: TextField[] }[] = [
     title: 'Rodapé',
     fields: [
       { name: 'city', label: 'Localização', max: 80 },
-      { name: 'footerYear', label: 'Ano', max: 4 },
       { name: 'footerNote', label: 'Texto complementar', max: 160 },
     ],
   },
