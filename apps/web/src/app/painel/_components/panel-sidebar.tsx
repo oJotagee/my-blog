@@ -1,6 +1,6 @@
 'use client'
 
-import { FileTextIcon, LayoutGridIcon, LogOutIcon, SettingsIcon } from 'lucide-react'
+import { LogOutIcon } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -16,18 +16,17 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 
-import { logout } from '../_actions/logout'
+import { isPanelItemActive, PANEL_ITEMS } from '@/lib/panel-nav'
 
-const ITEMS = [
-  { href: '/painel', label: 'Visão geral', icon: LayoutGridIcon },
-  { href: '/painel/posts', label: 'Posts', icon: FileTextIcon },
-  { href: '/painel/configuracoes', label: 'Tags e home', icon: SettingsIcon },
-]
+import { logout } from '../_actions/logout'
 
 export function PanelSidebar({ email }: { email: string }) {
   const pathname = usePathname()
 
-  const { setOpenMobile } = useSidebar()
+  const { isMobile } = useSidebar()
+
+  // No celular quem navega é a dock; sem isto o atalho de teclado ainda abriria a gaveta.
+  if (isMobile) return null
 
   return (
     <Sidebar>
@@ -39,21 +38,14 @@ export function PanelSidebar({ email }: { email: string }) {
       <SidebarContent>
         <SidebarGroup>
           <SidebarMenu>
-            {ITEMS.map(({ href, label, icon: Icon }) => {
-              // "/painel" é prefixo de todos, então só vale quando for igual.
-              const active = href === '/painel' ? pathname === href : pathname.startsWith(href)
+            {PANEL_ITEMS.map(({ href, label, icon: Icon }) => {
+              const active = isPanelItemActive(href, pathname)
 
               return (
                 <SidebarMenuItem key={href}>
                   <SidebarMenuButton
                     isActive={active}
-                    render={
-                      <Link
-                        href={href}
-                        aria-current={active ? 'page' : undefined}
-                        onClick={() => setOpenMobile(false)}
-                      />
-                    }
+                    render={<Link href={href} aria-current={active ? 'page' : undefined} />}
                   >
                     <Icon />
                     <span>{label}</span>
