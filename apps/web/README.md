@@ -47,3 +47,11 @@ Abre em http://localhost:3000. A API precisa estar no endereço de `NEXT_PUBLIC_
 Defina `AUTH_SECRET` no `.env.local` (`openssl rand -base64 32`). Em produção, fora da Vercel, defina também `AUTH_TRUST_HOST=true`. Defina `INTERNAL_API_SECRET` com o mesmo valor da API, para o limite de tentativas de login valer por visitante.
 
 Para adicionar um componente, rode `bunx shadcn@latest add <nome>` dentro de `apps/web`.
+
+## Ícones
+
+O ícone `jg/` em preto e branco é o padrão dos projetos. Para gerar os arquivos de novo, ou para outro projeto:
+
+```bash
+bun scripts/favicon.mjs <pasta public> <caminho do favicon.ico>
+```
