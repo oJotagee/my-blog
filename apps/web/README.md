@@ -37,7 +37,7 @@ Abre em http://localhost:3000. A API precisa estar no endereço de `NEXT_PUBLIC_
 | `/painel`               | totais, visitas por dia e posts mais vistos                  |
 | `/painel/posts`         | posts com busca e filtro por status; publicar e apagar       |
 | `/painel/posts/novo`    | cria um rascunho pelo título                                 |
-| `/painel/posts/[id]`    | editor: seções, blocos, capa, imagens, tags e referências    |
+| `/painel/posts/[id]`    | editor do post; publicado, gera o texto para o LinkedIn      |
 | `/painel/configuracoes` | tags e textos da página inicial                              |
 
 ## Login

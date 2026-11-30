@@ -18,6 +18,7 @@ import { savePost } from '../../_actions/save-post'
 import { setPostPublished } from '../../_actions/set-post-published'
 import { ContentCard } from './content-card'
 import { ImageUpload } from './image-upload'
+import { LinkedInCard } from './linkedin-card'
 import { ReferencesCard } from './references-card'
 import { TagsCard } from './tags-card'
 
@@ -192,6 +193,7 @@ export function PostEditor({ post, tags }: { post: AdminPostDetail; tags: Tag[] 
               </Link>
             )}
           </EditorCard>
+          {published && <LinkedInCard postId={post.id} />}
           <EditorCard title="Capa">
             <ImageUpload image={draft.cover} onChange={(cover) => set({ cover })} />
             <Input

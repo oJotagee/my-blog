@@ -17,7 +17,7 @@ Blog pessoal para me forçar a estudar. Cada coisa que eu estudo ou leio vira um
 | API: banco   | schema e migrations prontos em `api/src/db/schema.ts`                                |
 | API: módulos | prontos: auth, tags, posts, site, mídia (S3 + CloudFront) e analytics                |
 | API: testes  | unitários com repositórios em memória; fluxo validado no Neon, no S3 e na CloudFront |
-| Front        | home, artigo, login e painel prontos                                                 |
+| Front        | home, artigo, login, painel e texto para o LinkedIn prontos                          |
 
 ## Estrutura
 
