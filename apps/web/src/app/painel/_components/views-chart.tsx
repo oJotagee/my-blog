@@ -107,7 +107,7 @@ export function ViewsChart({ daily }: { daily: Dashboard['daily'] }) {
         {table ? 'Esconder tabela' : 'Ver em tabela'}
       </button>
       {table && (
-        <div className="max-h-56 overflow-y-auto">
+        <div className="max-h-56 overflow-y-auto pr-4">
           <table className="w-full text-left text-xs">
             <thead className="text-faint">
               <tr>
