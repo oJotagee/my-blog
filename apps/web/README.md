@@ -29,12 +29,16 @@ Abre em http://localhost:3000. A API precisa estar no endereço de `NEXT_PUBLIC_
 
 ## Telas
 
-| Endereço          | O que é                                                       |
-| ----------------- | ------------------------------------------------------------- |
-| `/`               | home: destaque, arquivo com busca, filtro e paginação, sobre  |
-| `/artigos/[slug]` | artigo com Markdown nos blocos de texto e contagem de visita  |
-| `/entrar`         | login; nenhum link do blog aponta para cá                     |
-| `/painel`         | painel protegido; as telas internas ainda estão em construção |
+| Endereço                | O que é                                                      |
+| ----------------------- | ------------------------------------------------------------ |
+| `/`                     | home: destaque, arquivo com busca, filtro e paginação, sobre |
+| `/artigos/[slug]`       | artigo com Markdown nos blocos de texto e contagem de visita |
+| `/entrar`               | login; nenhum link do blog aponta para cá                    |
+| `/painel`               | visão geral do painel protegido; ainda em construção         |
+| `/painel/posts`         | posts com busca e filtro por status; publicar e apagar       |
+| `/painel/posts/novo`    | cria um rascunho pelo título                                 |
+| `/painel/posts/[id]`    | editor: seções, blocos, capa, imagens, tags e referências    |
+| `/painel/configuracoes` | tags e textos da página inicial                              |
 
 ## Login
 
