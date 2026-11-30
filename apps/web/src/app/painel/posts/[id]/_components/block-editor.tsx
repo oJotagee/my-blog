@@ -40,7 +40,7 @@ export function BlockEditor({ block, index, total, onChange, onMove, onRemove }:
   const area = block.type === 'image' || block.type === 'cards' ? null : TEXT_AREAS[block.type]
 
   return (
-    <fieldset className="space-y-3 rounded-md border border-border bg-card p-3">
+    <fieldset className="min-w-0 space-y-3 rounded-md border border-border bg-card p-3">
       <legend className="sr-only">{`Bloco ${index + 1}: ${label}`}</legend>
       <div className="flex items-center gap-3">
         <span className="font-mono text-[0.625rem] tracking-widest text-faint uppercase">

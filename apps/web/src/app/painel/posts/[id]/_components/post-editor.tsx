@@ -112,7 +112,7 @@ export function PostEditor({ post, tags }: { post: AdminPostDetail; tags: Tag[] 
         </Button>
       </PanelHeader>
 
-      <div className="grid w-full max-w-360 gap-6 px-5 pt-6 pb-16 sm:px-8 lg:px-10 xl:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="grid w-full max-w-360 grid-cols-[minmax(0,1fr)] gap-6 px-5 pt-6 pb-16 sm:px-8 lg:px-10 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="space-y-6">
           <EditorCard title="Informações principais">
             <Field>
