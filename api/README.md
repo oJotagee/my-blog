@@ -35,6 +35,7 @@ Validadas em [`src/config/env.ts`](src/config/env.ts); a API não sobe com valor
 | `JWT_EXPIRES_IN`                | não (15m)    | validade do access token                                             |
 | `REFRESH_TOKEN_EXPIRES_IN_DAYS` | não (30)     | validade do refresh token                                            |
 | `CORS_ORIGIN`                   | não          | origens do front, separadas por vírgula                              |
+| `INTERNAL_API_SECRET`           | em produção  | igual ao do front; limite de login por visitante, mínimo de 32       |
 | `PORT`                          | não (8080)   | porta HTTP                                                           |
 | `NODE_ENV`                      | não          | `development`, `test` ou `production`                                |
 | `AWS_REGION`, `S3_BUCKET`       | não          | bucket das imagens; sem eles `/admin/media` responde 503             |
@@ -163,6 +164,7 @@ Módulos: `auth`, `health`, `tags`, `posts`, `site`, `media` e `analytics`. O c�
 
 - `NODE_ENV=production`, `CORS_ORIGIN` com o domínio do front e `ADMIN_PASSWORD_HASH` sem escape.
 - Adicione um Redis ao projeto, aponte `REDIS_URL` para ele e use `maxmemory-policy volatile-lru`.
+- Defina `INTERNAL_API_SECRET` com o mesmo valor na API e no front. Em produção a API não sobe sem ele.
 - Em produção a API confia no primeiro proxy para ler o IP do cliente (limites por IP). Confira o `X-Forwarded-For` depois do primeiro deploy.
 
 ## Testes

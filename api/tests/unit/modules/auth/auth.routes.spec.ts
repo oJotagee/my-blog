@@ -108,6 +108,58 @@ describe('auth routes', () => {
     expect(statuses).toEqual([401, 401, 401, 401, 401, 429])
   })
 
+  async function loginAttempts(headers: (attempt: number) => Record<string, string>) {
+    const statuses: number[] = []
+
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/auth/login',
+        headers: headers(attempt),
+        payload: { ...credentials, password: 'nope' },
+      })
+
+      statuses.push(response.statusCode)
+    }
+
+    return statuses
+  }
+
+  it('POST /auth/login limits each visitor forwarded by the web server on its own', async () => {
+    const secret = { 'x-internal-secret': 'test-internal-secret-with-32-characters' }
+
+    const stranger = await loginAttempts(() => ({ ...secret, 'x-client-ip': '203.0.113.1' }))
+
+    const owner = await app.inject({
+      method: 'POST',
+      url: '/auth/login',
+      headers: { ...secret, 'x-client-ip': '203.0.113.2' },
+      payload: credentials,
+    })
+
+    expect(stranger.at(-1)).toBe(429)
+
+    expect(owner.statusCode).toBe(200)
+  })
+
+  it('POST /auth/login ignores a forwarded IP without the shared secret', async () => {
+    const statuses = await loginAttempts((attempt) => ({
+      'x-internal-secret': 'wrong',
+      'x-client-ip': `203.0.113.${attempt}`,
+    }))
+
+    expect(statuses.at(-1)).toBe(429)
+  })
+
+  it('POST /auth/login ignores a forwarded value that is not an IP', async () => {
+    const statuses = await loginAttempts((attempt) => ({
+      'x-internal-secret': 'test-internal-secret-with-32-characters',
+      'x-client-ip': `visitor-${attempt}`,
+    }))
+
+    expect(statuses.at(-1)).toBe(429)
+  })
+
   it('protects routes with the access token', async () => {
     const { accessToken } = (await login()).json()
 

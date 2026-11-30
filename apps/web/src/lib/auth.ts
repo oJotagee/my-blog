@@ -4,6 +4,7 @@ import Credentials from 'next-auth/providers/credentials'
 import { z } from 'zod'
 
 import { api } from './api'
+import { getClientIpHeaders } from './client-ip'
 import { getClientUserAgentHeader } from './client-user-agent'
 import { type ApiTokens, readApiTokens } from './read-api-tokens'
 
@@ -72,7 +73,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         try {
           const response = await api.post<{ accessToken: string }>('/auth/login', input.data, {
-            headers: await getClientUserAgentHeader(),
+            headers: {
+              ...(await getClientUserAgentHeader()),
+              ...(await getClientIpHeaders()),
+            },
           })
 
           return { id: 'admin', email: input.data.email, ...readApiTokens(response) }

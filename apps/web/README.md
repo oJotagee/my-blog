@@ -44,6 +44,6 @@ Abre em http://localhost:3000. A API precisa estar no endereço de `NEXT_PUBLIC_
 
 `next-auth` com e-mail e senha conferidos pela API. Os tokens ficam em um cookie `httpOnly` cifrado e o navegador não os lê. O `src/proxy.ts` protege `/painel` e renova o token vencido.
 
-Defina `AUTH_SECRET` no `.env.local` (`openssl rand -base64 32`). Em produção, fora da Vercel, defina também `AUTH_TRUST_HOST=true`.
+Defina `AUTH_SECRET` no `.env.local` (`openssl rand -base64 32`). Em produção, fora da Vercel, defina também `AUTH_TRUST_HOST=true`. Defina `INTERNAL_API_SECRET` com o mesmo valor da API, para o limite de tentativas de login valer por visitante.
 
 Para adicionar um componente, rode `bunx shadcn@latest add <nome>` dentro de `apps/web`.

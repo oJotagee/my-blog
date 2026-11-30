@@ -12,6 +12,7 @@ const envSchema = z.object({
     .default('http://localhost:3000')
     .transform((value) => value.split(',').map((origin) => origin.trim()))
     .pipe(z.array(z.url())),
+  INTERNAL_API_SECRET: z.string().min(32).optional(),
   AWS_REGION: z.string().min(1).optional(),
   S3_BUCKET: z.string().min(1).optional(),
   MEDIA_MAX_BYTES: z.coerce
@@ -35,7 +36,13 @@ const envSchema = z.object({
     .regex(/^\$2[aby]\$\d{2}\$.{53}$/, 'Must be a bcrypt hash. Run: bun run hash-password'),
 })
 
-const parsed = envSchema.safeParse(process.env)
+const parsed = envSchema
+  // Sem ele todos os visitantes dividiriam o limite de login do IP do front.
+  .refine((value) => value.NODE_ENV !== 'production' || value.INTERNAL_API_SECRET, {
+    path: ['INTERNAL_API_SECRET'],
+    message: 'Required in production. Use the same value in the web app',
+  })
+  .safeParse(process.env)
 
 if (!parsed.success) {
   console.error('Invalid environment variables:')
