@@ -5,14 +5,18 @@ import { useCallback, useEffect, useRef } from 'react'
 
 import { Kbd } from '@/components/ui/kbd'
 import { useUrlSearch } from '@/hooks/use-url-search'
-import { archiveHref } from '@/lib/archive'
+import { type ArchiveFilters, archiveHref } from '@/lib/archive'
 
-export function ArchiveSearch({ q, tag }: { q: string; tag: string }) {
+export function ArchiveSearch({ filters }: { filters: ArchiveFilters }) {
   const input = useRef<HTMLInputElement>(null)
 
-  const hrefFor = useCallback((next: string) => archiveHref({ q: next, tag }), [tag])
+  // Buscar volta à primeira página e mantém os outros filtros.
+  const hrefFor = useCallback(
+    (next: string) => archiveHref({ ...filters, q: next, page: 1 }),
+    [filters],
+  )
 
-  const { value, setValue, pending } = useUrlSearch(q, hrefFor)
+  const { value, setValue, pending } = useUrlSearch(filters.q, hrefFor)
 
   useEffect(() => {
     function focusOnSlash(event: KeyboardEvent) {

@@ -8,7 +8,7 @@ export function ArchivePagination({ filters, totalPages }: Props) {
     <NumberedPagination
       page={filters.page}
       totalPages={totalPages}
-      hrefFor={(page) => `${archiveHref({ ...filters, page })}#artigos`}
+      hrefFor={(page) => archiveHref({ ...filters, page })}
     />
   )
 }

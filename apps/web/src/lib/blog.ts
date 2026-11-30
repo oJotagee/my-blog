@@ -3,7 +3,7 @@ import { cache } from 'react'
 import { z } from 'zod'
 
 import { api } from './api'
-import { type ArchiveFilters, PAGE_SIZE } from './archive'
+import type { ArchiveFilters } from './archive'
 
 const tagSchema = z.object({ id: z.string(), name: z.string(), slug: z.string() })
 
@@ -120,9 +120,19 @@ export async function getSite() {
 
 export type Site = Awaited<ReturnType<typeof getSite>>
 
-export async function getPosts({ q, tag, page }: ArchiveFilters, limit = PAGE_SIZE) {
+export async function getPosts(filters: ArchiveFilters, limit = filters.limit) {
+  const { q, tags, from, to, order, page } = filters
+
   const { data } = await api.get('/posts', {
-    params: { q: q || undefined, tag: tag || undefined, page, limit },
+    params: {
+      q: q || undefined,
+      tag: tags.join(',') || undefined,
+      from: from || undefined,
+      to: to || undefined,
+      order,
+      page,
+      limit,
+    },
   })
 
   return postPageSchema.parse(data)

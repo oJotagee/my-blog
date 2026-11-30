@@ -1,22 +1,26 @@
+import { connection } from 'next/server'
+
 import { ReadingProgress } from '@/components/reading-progress'
-import { parseFilters } from '@/lib/archive'
+import { NO_FILTERS } from '@/lib/archive'
 import { getPosts, getSite, getTags } from '@/lib/blog'
 
-import { About } from './_components/about'
-import { Archive } from './_components/archive'
-import { FeaturedPost } from './_components/featured-post'
-import { Hero } from './_components/hero'
-import { SiteFooter } from './_components/site-footer'
-import { SiteHeader } from './_components/site-header'
+import { About } from '../_components/about'
+import { FeaturedPost } from '../_components/featured-post'
+import { Hero } from '../_components/hero'
+import { RecentPosts } from '../_components/recent-posts'
+import { SiteFooter } from '../_components/site-footer'
+import { SiteHeader } from '../_components/site-header'
 
-export default async function Home({ searchParams }: PageProps<'/'>) {
-  const filters = parseFilters(await searchParams)
+const RECENT = 4
 
-  const [site, posts, tags, everything] = await Promise.all([
+export default async function Home() {
+  // Montada a cada visita: sem isto o build congelaria a lista de artigos.
+  await connection()
+
+  const [site, posts, tags] = await Promise.all([
     getSite(),
-    getPosts(filters),
+    getPosts(NO_FILTERS, RECENT),
     getTags(),
-    getPosts({ q: '', tag: '', page: 1 }, 1),
   ])
 
   const sections = site.featuredPost ? ['01', '02', '03'] : ['', '01', '02']
@@ -28,12 +32,12 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
       <main className="flex-1">
         <Hero
           site={site}
-          postCount={everything.total}
+          postCount={posts.total}
           tagCount={tags.length}
           nextHref={site.featuredPost ? '#destaque' : '#artigos'}
         />
         {site.featuredPost && <FeaturedPost number={sections[0] ?? ''} post={site.featuredPost} />}
-        <Archive number={sections[1] ?? ''} filters={filters} posts={posts} tags={tags} />
+        <RecentPosts number={sections[1] ?? ''} posts={posts.items} />
         <About number={sections[2] ?? ''} title={site.aboutTitle} text={site.aboutText} />
       </main>
       <SiteFooter site={site} />

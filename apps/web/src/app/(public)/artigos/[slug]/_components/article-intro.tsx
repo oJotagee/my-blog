@@ -14,7 +14,7 @@ export function ArticleIntro({ article, author }: { article: Article; author: st
   return (
     <header className="mx-auto max-w-6xl px-5 pt-32 pb-14 sm:px-6 sm:pt-40 sm:pb-20">
       <Link
-        href="/#artigos"
+        href="/artigos"
         className="mb-12 inline-flex items-center gap-2 font-mono text-xs text-faint transition-colors hover:text-foreground"
       >
         <ChevronLeftIcon aria-hidden="true" className="size-4" />

@@ -31,7 +31,8 @@ Abre em http://localhost:3000. A API precisa estar no endereço de `NEXT_PUBLIC_
 
 | Endereço                | O que é                                                        |
 | ----------------------- | -------------------------------------------------------------- |
-| `/`                     | home: destaque, arquivo com busca, filtro e paginação, sobre   |
+| `/`                     | home: destaque, 4 artigos recentes e sobre                     |
+| `/artigos`              | artigos em lista ou cards, com filtros e paginação             |
 | `/artigos/[slug]`       | artigo com Markdown nos blocos de texto e contagem de visita   |
 | `/entrar`               | login; nenhum link do blog aponta para cá                      |
 | `/painel`               | totais, visitas por dia e posts mais vistos                    |

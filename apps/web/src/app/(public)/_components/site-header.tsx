@@ -6,7 +6,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { MobileMenu } from './mobile-menu'
 
 export const NAV_LINKS = [
-  { href: '/#artigos', label: 'Artigos' },
+  { href: '/artigos', label: 'Artigos' },
   { href: '/#sobre', label: 'Sobre' },
 ]
 

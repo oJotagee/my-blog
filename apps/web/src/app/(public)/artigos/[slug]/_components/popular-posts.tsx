@@ -45,7 +45,7 @@ export function PopularPosts({ posts }: { posts: PopularPost[] }) {
         ))}
       </ol>
       <div className="mt-8 flex justify-end">
-        <Link href="/#artigos" className={buttonVariants({ variant: 'outline' })}>
+        <Link href="/artigos" className={buttonVariants({ variant: 'outline' })}>
           Ver todos os artigos
           <ArrowUpRightIcon data-icon="inline-end" />
         </Link>
