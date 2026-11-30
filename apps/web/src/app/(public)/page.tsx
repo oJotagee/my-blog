@@ -1,3 +1,4 @@
+import { ReadingProgress } from '@/components/reading-progress'
 import { parseFilters } from '@/lib/archive'
 import { getPosts, getSite, getTags } from '@/lib/blog'
 
@@ -22,6 +23,7 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
 
   return (
     <>
+      <ReadingProgress />
       <SiteHeader portfolioUrl={site.portfolioUrl} />
       <main className="flex-1">
         <Hero

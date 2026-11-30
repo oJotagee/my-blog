@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import { ReadingProgress } from '@/components/reading-progress'
 import { getArticle, getPopular, getSite } from '@/lib/blog'
 
 import { ArticleCover } from './_components/article-cover'
@@ -8,7 +9,6 @@ import { ArticleHeader } from './_components/article-header'
 import { ArticleIntro } from './_components/article-intro'
 import { ArticleSection } from './_components/article-section'
 import { PopularPosts } from './_components/popular-posts'
-import { ReadingProgress } from './_components/reading-progress'
 import { References } from './_components/references'
 import { RegisterView } from './_components/register-view'
 import { TableOfContents } from './_components/table-of-contents'
