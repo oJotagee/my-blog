@@ -1,47 +1,18 @@
 'use client'
 
 import { LoaderCircleIcon, SearchIcon } from 'lucide-react'
-import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 import { Kbd } from '@/components/ui/kbd'
+import { useUrlSearch } from '@/hooks/use-url-search'
 import { archiveHref } from '@/lib/archive'
 
-const DEBOUNCE_MS = 350
-
 export function ArchiveSearch({ q, tag }: { q: string; tag: string }) {
-  const router = useRouter()
-
   const input = useRef<HTMLInputElement>(null)
 
-  const sent = useRef(q)
+  const hrefFor = useCallback((next: string) => archiveHref({ q: next, tag }), [tag])
 
-  const [value, setValue] = useState(q)
-
-  const [pending, startTransition] = useTransition()
-
-  // Só sobrescreve o campo quando a URL muda por fora, como em "Limpar filtros".
-  useEffect(() => {
-    if (q === sent.current) return
-
-    sent.current = q
-
-    setValue(q)
-  }, [q])
-
-  useEffect(() => {
-    const next = value.trim()
-
-    if (next === sent.current) return
-
-    const timer = setTimeout(() => {
-      sent.current = next
-
-      startTransition(() => router.replace(archiveHref({ q: next, tag }), { scroll: false }))
-    }, DEBOUNCE_MS)
-
-    return () => clearTimeout(timer)
-  }, [value, tag, router])
+  const { value, setValue, pending } = useUrlSearch(q, hrefFor)
 
   useEffect(() => {
     function focusOnSlash(event: KeyboardEvent) {
