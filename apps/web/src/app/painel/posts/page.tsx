@@ -1,5 +1,6 @@
 import { PlusIcon } from 'lucide-react'
 import type { Metadata } from 'next'
+import { cookies } from 'next/headers'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
@@ -7,10 +8,13 @@ import { NumberedPagination } from '@/components/numbered-pagination'
 import { buttonVariants } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { panelPostsHref, parsePanelPostFilters } from '@/lib/panel-posts'
+import { POSTS_VIEW_COOKIE, parsePostsView } from '@/lib/panel-view'
 
 import { PanelHeader } from '../_components/panel-header'
+import { PostsCards } from './_components/posts-cards'
 import { PostsTable } from './_components/posts-table'
 import { PostsToolbar } from './_components/posts-toolbar'
+import { PostsViewSwitch } from './_components/posts-view'
 import { getAdminPosts } from './_data-access/get-admin-posts'
 
 export const metadata: Metadata = { title: 'Posts' }
@@ -24,6 +28,8 @@ export default async function PostsPage({ searchParams }: PageProps<'/painel/pos
   if (items.length === 0 && total > 0) {
     redirect(panelPostsHref({ ...filters, page: totalPages }))
   }
+
+  const view = parsePostsView((await cookies()).get(POSTS_VIEW_COOKIE)?.value)
 
   const filtered = Boolean(filters.q || filters.status)
 
@@ -55,7 +61,11 @@ export default async function PostsPage({ searchParams }: PageProps<'/painel/pos
           </Empty>
         ) : (
           <>
-            <PostsTable posts={items} />
+            <PostsViewSwitch
+              saved={view}
+              list={<PostsTable posts={items} />}
+              cards={<PostsCards posts={items} />}
+            />
             <p className="mt-5 text-xs text-faint">
               Mostrando {first}–{first + items.length - 1} de {total}
             </p>

@@ -29,16 +29,16 @@ Abre em http://localhost:3000. A API precisa estar no endereço de `NEXT_PUBLIC_
 
 ## Telas
 
-| Endereço                | O que é                                                      |
-| ----------------------- | ------------------------------------------------------------ |
-| `/`                     | home: destaque, arquivo com busca, filtro e paginação, sobre |
-| `/artigos/[slug]`       | artigo com Markdown nos blocos de texto e contagem de visita |
-| `/entrar`               | login; nenhum link do blog aponta para cá                    |
-| `/painel`               | totais, visitas por dia e posts mais vistos                  |
-| `/painel/posts`         | posts com busca e filtro por status; publicar e apagar       |
-| `/painel/posts/novo`    | cria um rascunho pelo título                                 |
-| `/painel/posts/[id]`    | editor do post; publicado, gera o texto para o LinkedIn      |
-| `/painel/configuracoes` | tags e textos da página inicial                              |
+| Endereço                | O que é                                                        |
+| ----------------------- | -------------------------------------------------------------- |
+| `/`                     | home: destaque, arquivo com busca, filtro e paginação, sobre   |
+| `/artigos/[slug]`       | artigo com Markdown nos blocos de texto e contagem de visita   |
+| `/entrar`               | login; nenhum link do blog aponta para cá                      |
+| `/painel`               | totais, visitas por dia e posts mais vistos                    |
+| `/painel/posts`         | posts em lista ou cards, com busca e filtro; publicar e apagar |
+| `/painel/posts/novo`    | cria um rascunho pelo título                                   |
+| `/painel/posts/[id]`    | editor do post; publicado, gera o texto para o LinkedIn        |
+| `/painel/configuracoes` | tags e textos da página inicial                                |
 
 ## Login
 
