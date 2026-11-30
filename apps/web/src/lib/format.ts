@@ -8,7 +8,7 @@ function parts(day: string) {
   return { year, month: MONTHS[Number(month) - 1] ?? '', date }
 }
 
-function formatDay(day: string) {
+export function formatDay(day: string) {
   const { year, month, date } = parts(day)
 
   return `${date} ${month} ${year}`
