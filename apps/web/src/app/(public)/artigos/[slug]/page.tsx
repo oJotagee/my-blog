@@ -8,6 +8,7 @@ import { ArticleHeader } from './_components/article-header'
 import { ArticleIntro } from './_components/article-intro'
 import { ArticleSection } from './_components/article-section'
 import { PopularPosts } from './_components/popular-posts'
+import { ReadingProgress } from './_components/reading-progress'
 import { References } from './_components/references'
 import { RegisterView } from './_components/register-view'
 import { TableOfContents } from './_components/table-of-contents'
@@ -50,6 +51,7 @@ export default async function ArticlePage({ params }: PageProps<'/artigos/[slug]
   return (
     <>
       <RegisterView slug={article.slug} />
+      <ReadingProgress />
       <ArticleHeader number={article.number} total={article.total} />
       <main className="flex-1">
         <article>
