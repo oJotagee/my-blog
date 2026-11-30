@@ -42,6 +42,8 @@ function loginClientIp(request: FastifyRequest) {
   return trusted && typeof clientIp === 'string' && isIP(clientIp) ? clientIp : request.ip
 }
 
+export const linkedinRateLimit = { max: 10, timeWindow: '1 minute' }
+
 export const authRateLimit = {
   login: { max: 5, timeWindow: '1 minute', keyGenerator: loginClientIp },
   refresh: { max: 30, timeWindow: '1 minute' },

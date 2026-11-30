@@ -22,3 +22,12 @@ process.env.CDN_URL = 'https://cdn.example.com'
 process.env.AWS_REGION = 'us-east-1'
 
 process.env.S3_BUCKET = 'test-bucket'
+
+// O Bun carrega o .env nos testes: sem isto eles usariam a chave real da IA.
+delete process.env.AI_BASE_URL
+
+delete process.env.AI_MODEL
+
+delete process.env.AI_API_KEY
+
+delete process.env.SITE_URL

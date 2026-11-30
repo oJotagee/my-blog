@@ -41,6 +41,9 @@ Validadas em [`src/config/env.ts`](src/config/env.ts); a API não sobe com valor
 | `AWS_REGION`, `S3_BUCKET`       | não          | bucket das imagens; sem eles `/admin/media` responde 503             |
 | `CDN_URL`                       | não          | URL pública das imagens (CloudFront); sem ela as imagens vêm sem URL |
 | `MEDIA_MAX_BYTES`               | não (5 MB)   | tamanho máximo de uma imagem                                         |
+| `AI_BASE_URL`, `AI_MODEL`       | não          | IA do post para o LinkedIn; sem as duas só o modelo fixo funciona    |
+| `AI_API_KEY`                    | não          | chave da IA; dispensável em modelo local                             |
+| `SITE_URL`                      | não          | endereço do blog no link do post; padrão: primeira origem do CORS    |
 | `REDIS_URL`                     | não          | cache das rotas públicas; sem ela a leitura vai direto ao banco      |
 | `CACHE_TTL_SECONDS`             | não (7 dias) | validade do cache, mínimo de 60                                      |
 
@@ -79,6 +82,7 @@ Só as rotas de `/admin` exigem `Authorization: Bearer <token>`. As outras são 
 | PUT                | `/admin/posts/:id/tags`      | define as tags do post                                           |
 | POST               | `/admin/posts/:id/publish`   | publica (precisa de pelo menos um bloco)                         |
 | POST               | `/admin/posts/:id/unpublish` | volta para rascunho                                              |
+| POST               | `/admin/posts/:id/linkedin`  | texto para o LinkedIn, com `mode` `ai` ou `template`             |
 | GET, POST          | `/admin/tags`                | lista e cria tags                                                |
 | PATCH, DELETE      | `/admin/tags/:id`            | renomeia e apaga uma tag                                         |
 | GET                | `/admin/skills`              | tags estudadas, com contagem e datas, para LinkedIn e currículo  |
@@ -100,6 +104,10 @@ Só as rotas de `/admin` exigem `Authorization: Bearer <token>`. As outras são 
 4. Use o `id` como `mediaId` de um bloco de imagem ou como `coverMediaId` do post.
 
 O bucket precisa de CORS liberando `PUT` a partir do domínio do front.
+
+## Post para o LinkedIn
+
+`POST /admin/posts/:id/linkedin` devolve o texto de um post publicado, sem gravar nada. No modo `template`, usa título, resumo e títulos das seções. No modo `ai`, envia o artigo para `{AI_BASE_URL}/chat/completions`; com a OpenAI, `AI_BASE_URL="https://api.openai.com/v1"`. A API acrescenta o link e as hashtags, e o total não passa de 3.000 caracteres. Limite de 10 pedidos por minuto. Responde 409 para rascunho, 503 sem IA configurada e 502 quando a IA falha.
 
 ## Cache
 
@@ -158,7 +166,7 @@ Cada domínio fica em `src/modules/<dominio>/`, com dependência em uma direçã
 | `<dominio>.repository.ts` | consultas Drizzle                 |
 | `<dominio>.dto.ts`        | schemas Zod de entrada e saída    |
 
-Módulos: `auth`, `health`, `tags`, `posts`, `site`, `media` e `analytics`. O código compartilhado fica em `src/shared`, os plugins em `src/plugins` e a configuração em `src/config`. Os módulos são registrados em `src/app.ts`.
+Módulos: `auth`, `health`, `tags`, `posts`, `linkedin`, `site`, `media` e `analytics`. O código compartilhado fica em `src/shared`, os plugins em `src/plugins` e a configuração em `src/config`. Os módulos são registrados em `src/app.ts`.
 
 ## Deploy (Railway)
 

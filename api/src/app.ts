@@ -4,6 +4,7 @@ import { env } from './config/env'
 import { adminAnalyticsRoutes, analyticsRoutes } from './modules/analytics/analytics.routes'
 import { authRoutes } from './modules/auth/auth.routes'
 import { healthRoutes } from './modules/health/health.routes'
+import { adminLinkedInRoutes } from './modules/linkedin/linkedin.routes'
 import { adminMediaRoutes } from './modules/media/media.routes'
 import { adminPostsRoutes, postsRoutes } from './modules/posts/posts.routes'
 import { adminSiteRoutes, siteRoutes } from './modules/site/site.routes'
@@ -58,6 +59,7 @@ export function buildApp() {
   app.register(analyticsRoutes, { prefix: '/analytics' })
   app.register(adminAnalyticsRoutes, { prefix: '/admin' })
   app.register(adminMediaRoutes, { prefix: '/admin' })
+  app.register(adminLinkedInRoutes, { prefix: '/admin' })
   app.register(siteRoutes, { prefix: '/site' })
   app.register(adminSiteRoutes, { prefix: '/admin' })
 

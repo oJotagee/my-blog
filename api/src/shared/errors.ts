@@ -27,6 +27,12 @@ export class UnauthorizedError extends AppError {
   }
 }
 
+export class BadGatewayError extends AppError {
+  constructor(message = 'Bad gateway') {
+    super(message, 502)
+  }
+}
+
 export class ServiceUnavailableError extends AppError {
   constructor(message = 'Service unavailable') {
     super(message, 503)

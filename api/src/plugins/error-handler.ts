@@ -25,6 +25,9 @@ export function registerErrorHandler(app: FastifyInstance) {
     }
 
     if (error instanceof AppError) {
+      // Sem isto o log mostraria só o status de uma falha de serviço externo.
+      if (error.statusCode >= 500) request.log.warn(error.message)
+
       return reply.status(error.statusCode).send({ message: error.message })
     }
 
