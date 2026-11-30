@@ -250,23 +250,29 @@ export function useInMemoryRepositories() {
     return (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0)
   }
 
-  spyOn(postsRepository, 'listPublished').mockImplementation(async ({ q, tag, limit, offset }) => {
-    const needle = q?.toLowerCase()
+  spyOn(postsRepository, 'listPublished').mockImplementation(
+    async ({ q, tags, publishedFrom, publishedBefore, oldestFirst, limit, offset }) => {
+      const needle = q?.toLowerCase()
 
-    const posts = store.posts
-      .filter((post) => post.status === 'published')
-      .filter((post) => {
-        if (!needle) return true
+      const posts = store.posts
+        .filter((post) => post.status === 'published')
+        .filter((post) => {
+          if (!needle) return true
 
-        return [post.title, post.summary ?? '', ...tagsOf(post.id).map((item) => item.name)].some(
-          (text) => text.toLowerCase().includes(needle),
-        )
-      })
-      .filter((post) => !tag || tagsOf(post.id).some((item) => item.slug === tag))
-      .sort(byPublishedDesc)
+          return [post.title, post.summary ?? '', ...tagsOf(post.id).map((item) => item.name)].some(
+            (text) => text.toLowerCase().includes(needle),
+          )
+        })
+        .filter((post) => !tags?.length || tagsOf(post.id).some((item) => tags.includes(item.slug)))
+        .filter((post) => !publishedFrom || (post.publishedAt ?? 0) >= publishedFrom)
+        .filter((post) => !publishedBefore || (post.publishedAt ?? 0) < publishedBefore)
+        .sort(byPublishedDesc)
 
-    return paginate(posts, limit, offset)
-  })
+      if (oldestFirst) posts.reverse()
+
+      return paginate(posts, limit, offset)
+    },
+  )
 
   spyOn(analyticsRepository, 'countPostsByStatus').mockImplementation(async () =>
     (['published', 'draft'] as const).map((status) => ({

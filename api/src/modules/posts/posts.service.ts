@@ -21,6 +21,11 @@ import {
 
 const POST_NOT_FOUND = 'Post not found'
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
+// O Brasil não tem mais horário de verão: São Paulo é sempre UTC-3.
+const startOfDay = (day: string) => new Date(`${day}T00:00:00-03:00`)
+
 function toConflictError(error: unknown) {
   if (getUniqueViolation(error) === 'posts_slug_unique') {
     return new ConflictError('Slug already in use')
@@ -133,11 +138,14 @@ async function assertExists(id: string) {
 }
 
 export const postsService = {
-  async listPublic({ page, limit, q, tag }: PublicListQuery) {
+  async listPublic({ page, limit, q, tag, from, to, order }: PublicListQuery) {
     const load = async () => {
       const { items, total } = await postsRepository.listPublished({
         q,
-        tag,
+        tags: tag,
+        publishedFrom: from ? startOfDay(from) : undefined,
+        publishedBefore: to ? new Date(startOfDay(to).getTime() + DAY_MS) : undefined,
+        oldestFirst: order === 'oldest',
         limit,
         offset: (page - 1) * limit,
       })
@@ -145,10 +153,13 @@ export const postsService = {
       return toPage(items.map(toListItem), total, page, limit)
     }
 
-    // A busca é texto livre: guardar cada termo encheria o Redis sem repetir acessos.
-    if (q) return load()
+    // Texto livre, datas e combinações de tags encheriam o Redis sem repetir acessos.
+    if (q || from || to || (tag?.length ?? 0) > 1) return load()
 
-    return contentCache.getOrLoad(`posts:${JSON.stringify([page, limit, tag ?? null])}`, load)
+    return contentCache.getOrLoad(
+      `posts:${JSON.stringify([page, limit, tag?.[0] ?? null, order])}`,
+      load,
+    )
   },
 
   async getPublic(slug: string) {

@@ -84,6 +84,62 @@ describe('public posts routes', () => {
     expect(beyond.total).toBe(5)
   })
 
+  const titles = async (query: string) =>
+    (await list(query)).json().items.map((post: { title: string }) => post.title)
+
+  it('filters by any of the tags sent', async () => {
+    addPost({ title: 'Fila', publishedAt: new Date('2026-03-03') }, ['backend'])
+
+    addPost({ title: 'Tela', publishedAt: new Date('2026-03-02') }, ['frontend'])
+
+    addPost({ title: 'Banco', publishedAt: new Date('2026-03-01') }, ['dados'])
+
+    expect(await titles('?tag=backend,frontend')).toEqual(['Fila', 'Tela'])
+
+    expect(await titles('?tag=dados')).toEqual(['Banco'])
+  })
+
+  it('filters by publication day in São Paulo time, both ends included', async () => {
+    addPost({ title: 'Antes', publishedAt: new Date('2026-03-01T02:59:00Z') })
+
+    addPost({ title: 'Início', publishedAt: new Date('2026-03-01T03:00:00Z') })
+
+    addPost({ title: 'Fim', publishedAt: new Date('2026-03-11T02:59:00Z') })
+
+    addPost({ title: 'Depois', publishedAt: new Date('2026-03-11T03:00:00Z') })
+
+    expect(await titles('?from=2026-03-01&to=2026-03-10')).toEqual(['Fim', 'Início'])
+
+    expect(await titles('?from=2026-03-11')).toEqual(['Depois'])
+
+    expect(await titles('?to=2026-02-28')).toEqual(['Antes'])
+
+    expect(await titles('?from=2026-03-10&to=2026-03-01')).toEqual([])
+  })
+
+  it('lists the oldest first when asked', async () => {
+    addPost({ title: 'Antigo', publishedAt: new Date('2026-01-01') })
+
+    addPost({ title: 'Novo', publishedAt: new Date('2026-03-01') })
+
+    expect(await titles('?order=oldest')).toEqual(['Antigo', 'Novo'])
+
+    expect(await titles('?order=recent')).toEqual(['Novo', 'Antigo'])
+  })
+
+  it('rejects invalid dates, an unknown order and more than 10 tags', async () => {
+    const queries = [
+      '?from=2026-02-30',
+      '?to=ontem',
+      '?order=views',
+      `?tag=${Array.from({ length: 11 }, (_, i) => `t${i}`).join(',')}`,
+    ]
+
+    const statuses = await Promise.all(queries.map(async (query) => (await list(query)).statusCode))
+
+    expect(statuses).toEqual([400, 400, 400, 400])
+  })
+
   it('rejects an invalid page or a limit above 50', async () => {
     const statuses = await Promise.all(
       ['?page=0', '?limit=0', '?limit=51', '?page=abc'].map(

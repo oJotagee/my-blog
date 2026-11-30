@@ -155,7 +155,17 @@ const pagination = {
 export const publicListQuery = z.object({
   ...pagination,
   q: z.string().trim().min(1).max(100).optional(),
-  tag: z.string().trim().min(1).max(60).optional(),
+  // Uma ou várias, separadas por vírgula: vale o post com qualquer uma delas.
+  tag: z
+    .string()
+    .max(600)
+    .transform((value) => [...new Set(value.split(',').map((slug) => slug.trim()))].filter(Boolean))
+    .pipe(z.array(z.string().max(60)).max(10))
+    .optional(),
+  // Dias de publicação no horário de São Paulo, incluindo os dois.
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
+  order: z.enum(['recent', 'oldest']).default('recent'),
 })
 
 export const adminListQuery = z.object({

@@ -69,7 +69,7 @@ Só as rotas de `/admin` exigem `Authorization: Bearer <token>`. As outras são 
 | POST               | `/auth/login`                | login (5 por minuto)                                             |
 | POST               | `/auth/refresh`              | troca o refresh token por um access token novo                   |
 | POST               | `/auth/logout`               | revoga a sessão                                                  |
-| GET                | `/posts`                     | posts publicados, com `page`, `limit` (até 50), `q` e `tag`      |
+| GET                | `/posts`                     | publicados: `page`, `limit`, `q`, `tag`, `from`, `to` e `order`  |
 | GET                | `/posts/:slug`               | post publicado com seções, blocos, referências, capa e posição   |
 | GET                | `/tags`                      | tags com posts publicados e a contagem                           |
 | GET                | `/site`                      | textos da home, rodapé e post em destaque                        |
@@ -92,6 +92,10 @@ Só as rotas de `/admin` exigem `Authorization: Bearer <token>`. As outras são 
 | GET, DELETE        | `/admin/media/:id`           | lê ou apaga uma imagem (409 se algum post a usa)                 |
 | GET                | `/admin/dashboard`           | totais, visitas dos últimos 30 dias e posts mais vistos          |
 
+### Filtros da lista pública
+
+`GET /posts` aceita `limit` até 50, `tag` com até 10 slugs separados por vírgula (vale qualquer um), `from` e `to` (dia de publicação no horário de São Paulo, incluídos) e `order` (`recent`, padrão, ou `oldest`).
+
 ### Conteúdo de um post
 
 `PUT /admin/posts/:id/content` recebe `sections` e `references`. Cada seção tem `label`, `title` e `blocks`. Tipos de bloco: `text`, `image`, `code`, `callout`, `cards` e `quote`. Blocos com o mesmo `groupId` na mesma seção ficam lado a lado.
@@ -113,11 +117,11 @@ O bucket precisa de CORS liberando `PUT` a partir do domínio do front.
 
 Redis nas rotas públicas. Localmente, `bun run docker:dev:up` na raiz e `REDIS_URL="redis://localhost:6379"`.
 
-| Guardado                                                   | Validade            |
-| ---------------------------------------------------------- | ------------------- |
-| `GET /posts` (sem busca), `/posts/:slug`, `/tags`, `/site` | `CACHE_TTL_SECONDS` |
-| id do post usado ao contar uma visita                      | `CACHE_TTL_SECONDS` |
-| `GET /analytics/popular`                                   | 5 minutos           |
+| Guardado                                                                         | Validade            |
+| -------------------------------------------------------------------------------- | ------------------- |
+| `GET /posts` (sem busca, datas ou várias tags), `/posts/:slug`, `/tags`, `/site` | `CACHE_TTL_SECONDS` |
+| id do post usado ao contar uma visita                                            | `CACHE_TTL_SECONDS` |
+| `GET /analytics/popular`                                                         | 5 minutos           |
 
 Não são guardados: buscas (`q`), respostas de erro e as rotas de `/admin`.
 

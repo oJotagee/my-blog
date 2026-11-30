@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import { and, asc, count, desc, eq, gte, ilike, inArray, or, type SQL, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gte, ilike, inArray, lt, or, type SQL, sql } from 'drizzle-orm'
 
 import { db } from '../../db'
 import {
@@ -91,7 +91,15 @@ export type ContentInput = {
   references: { title: string; author: string | null; note: string | null; url: string }[]
 }
 
-type ListFilter = { q?: string; tag?: string; limit: number; offset: number }
+type ListFilter = {
+  q?: string
+  tags?: string[]
+  publishedFrom?: Date
+  publishedBefore?: Date
+  oldestFirst?: boolean
+  limit: number
+  offset: number
+}
 
 type AdminFilter = { status?: 'draft' | 'published'; q?: string; limit: number; offset: number }
 
@@ -226,7 +234,15 @@ async function loadDetail(post: PostRow): Promise<PostDetail> {
 const publishedOrder = [desc(postSchema.publishedAt), desc(postSchema.id)]
 
 export const postsRepository = {
-  async listPublished({ q, tag, limit, offset }: ListFilter) {
+  async listPublished({
+    q,
+    tags,
+    publishedFrom,
+    publishedBefore,
+    oldestFirst,
+    limit,
+    offset,
+  }: ListFilter) {
     const conditions: (SQL | undefined)[] = [eq(postSchema.status, 'published')]
 
     if (q) {
@@ -241,13 +257,19 @@ export const postsRepository = {
       )
     }
 
-    if (tag) {
+    if (tags?.length) {
       conditions.push(
-        sql`exists (select 1 from ${postTagSchema} inner join ${tagSchema} on ${tagSchema.id} = ${postTagSchema.tagId} where ${postTagSchema.postId} = ${postSchema.id} and ${tagSchema.slug} = ${tag})`,
+        sql`exists (select 1 from ${postTagSchema} inner join ${tagSchema} on ${tagSchema.id} = ${postTagSchema.tagId} where ${postTagSchema.postId} = ${postSchema.id} and ${inArray(tagSchema.slug, tags)})`,
       )
     }
 
-    return pageOf(and(...conditions), publishedOrder, limit, offset)
+    if (publishedFrom) conditions.push(gte(postSchema.publishedAt, publishedFrom))
+
+    if (publishedBefore) conditions.push(lt(postSchema.publishedAt, publishedBefore))
+
+    const order = oldestFirst ? [asc(postSchema.publishedAt), asc(postSchema.id)] : publishedOrder
+
+    return pageOf(and(...conditions), order, limit, offset)
   },
 
   async listAll({ status, q, limit, offset }: AdminFilter) {
