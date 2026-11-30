@@ -36,4 +36,16 @@ export function formatStudied(from: string | null, to: string | null) {
   return `${start.date}–${formatDay(to)}`
 }
 
+const weekday = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  weekday: 'long',
+})
+
+/** "segunda - 30/11/2026", para telas estreitas. */
+export function formatShortDate(date: Date) {
+  const [year, month, day] = saoPaulo.format(date).split('-')
+
+  return `${weekday.format(date).replace('-feira', '')} - ${day}/${month}/${year}`
+}
+
 export const twoDigits = (value: number) => String(value).padStart(2, '0')

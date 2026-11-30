@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { buttonVariants } from '@/components/ui/button'
-import { twoDigits } from '@/lib/format'
+import { formatShortDate, twoDigits } from '@/lib/format'
 
 import { EditorCard } from './_components/editor-card'
 import { PanelHeader } from './_components/panel-header'
@@ -20,6 +20,8 @@ const today = new Intl.DateTimeFormat('pt-BR', {
 const number = (value: number) => value.toLocaleString('pt-BR')
 
 export default async function OverviewPage() {
+  const now = new Date()
+
   const { posts, tags, views, daily, topPosts } = await getDashboard()
 
   const stats = [
@@ -35,7 +37,15 @@ export default async function OverviewPage() {
 
   return (
     <>
-      <PanelHeader eyebrow={today.format(new Date())} title="Visão geral">
+      <PanelHeader
+        eyebrow={
+          <>
+            <span className="md:hidden">{formatShortDate(now)}</span>
+            <span className="hidden md:inline">{today.format(now)}</span>
+          </>
+        }
+        title="Visão geral"
+      >
         <Link href="/painel/posts/novo" className={buttonVariants({ variant: 'solid' })}>
           <PlusIcon />
           Novo post

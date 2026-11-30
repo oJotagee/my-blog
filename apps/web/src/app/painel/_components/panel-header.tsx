@@ -1,6 +1,6 @@
 import { SidebarTrigger } from '@/components/ui/sidebar'
 
-type Props = { eyebrow: string; title: string; children?: React.ReactNode }
+type Props = { eyebrow: React.ReactNode; title: string; children?: React.ReactNode }
 
 export function PanelHeader({ eyebrow, title, children }: Props) {
   return (
