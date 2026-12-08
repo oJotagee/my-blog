@@ -36,6 +36,7 @@ Validadas em [`src/config/env.ts`](src/config/env.ts); a API não sobe com valor
 | `REFRESH_TOKEN_EXPIRES_IN_DAYS` | não (30)     | validade do refresh token                                            |
 | `CORS_ORIGIN`                   | não          | origens do front, separadas por vírgula                              |
 | `INTERNAL_API_SECRET`           | em produção  | igual ao do front; limite de login por visitante, mínimo de 32       |
+| `TOTP_ENCRYPTION_KEY`           | para o 2FA   | 32 bytes em base64; cifra o segredo do app autenticador              |
 | `PORT`                          | não (8080)   | porta HTTP                                                           |
 | `NODE_ENV`                      | não          | `development`, `test` ou `production`                                |
 | `AWS_REGION`, `S3_BUCKET`       | não          | bucket das imagens; sem eles `/admin/media` responde 503             |
@@ -59,38 +60,54 @@ Um único usuário, definido por `ADMIN_EMAIL` e `ADMIN_PASSWORD_HASH`.
 
 O front (Next.js) guarda os tokens no servidor, como no Lynko.
 
+### Login em duas etapas
+
+Ativado no painel, em **Segurança**, com um app autenticador (Google Authenticator, Authy, 1Password). Exige `TOTP_ENCRYPTION_KEY`.
+
+1. Com o 2FA ativo, `POST /auth/login` devolve `{ twoFactorRequired, challengeToken }` em vez do token. O desafio vale 5 minutos e deixa de valer se a senha mudar.
+2. `POST /auth/login/two-factor` recebe o desafio e o código do app ou um código de recuperação. Cada código vale uma vez; 5 erros bloqueiam esse passo por 15 minutos.
+3. Ativar encerra as outras sessões e devolve 10 códigos de recuperação, mostrados uma vez só. O segredo fica cifrado (AES-256-GCM) e os códigos, só em HMAC.
+
+Erros contam juntos no login, ao desativar e ao trocar os códigos: 5 erros travam por 15 minutos. Os códigos de recuperação não dependem de `TOTP_ENCRYPTION_KEY`: se a chave mudar, o código do app para de funcionar (503), mas um código de recuperação ainda entra; desative e ative de novo. Se perder o celular e os códigos, apague a linha da tabela `two_factor` no banco para voltar ao login só com senha.
+
 ## Rotas
 
 Só as rotas de `/admin` exigem `Authorization: Bearer <token>`. As outras são públicas; `/auth/refresh` e `/auth/logout` agem sobre o cookie do refresh token.
 
-| Método             | Caminho                      | Faz                                                              |
-| ------------------ | ---------------------------- | ---------------------------------------------------------------- |
-| GET                | `/health`                    | responde `{ "status": "ok" }`                                    |
-| POST               | `/auth/login`                | login (5 por minuto)                                             |
-| POST               | `/auth/refresh`              | troca o refresh token por um access token novo                   |
-| POST               | `/auth/logout`               | revoga a sessão                                                  |
-| GET                | `/posts`                     | publicados: `page`, `limit`, `q`, `tag`, `from`, `to` e `order`  |
-| GET                | `/posts/:slug`               | post publicado com seções, blocos, referências, capa e posição   |
-| GET                | `/tags`                      | tags com posts publicados e a contagem                           |
-| GET                | `/site`                      | textos da home, rodapé e post em destaque                        |
-| POST               | `/analytics/views/:slug`     | conta uma visita (30 por minuto por IP)                          |
-| GET                | `/analytics/popular`         | posts mais vistos                                                |
-| GET                | `/admin/posts`               | posts com `status` e `q`, visitas por post e contagem por status |
-| POST               | `/admin/posts`               | cria um rascunho; o slug sai do título                           |
-| GET, PATCH, DELETE | `/admin/posts/:id`           | lê, edita (`null` limpa um campo) ou apaga um post               |
-| PUT                | `/admin/posts/:id/content`   | substitui seções, blocos e referências                           |
-| PUT                | `/admin/posts/:id/tags`      | define as tags do post                                           |
-| POST               | `/admin/posts/:id/publish`   | publica (precisa de pelo menos um bloco)                         |
-| POST               | `/admin/posts/:id/unpublish` | volta para rascunho                                              |
-| POST               | `/admin/posts/:id/linkedin`  | texto para o LinkedIn, com `mode` `ai` ou `template`             |
-| GET, POST          | `/admin/tags`                | lista e cria tags                                                |
-| PATCH, DELETE      | `/admin/tags/:id`            | renomeia e apaga uma tag                                         |
-| GET                | `/admin/skills`              | tags estudadas, com contagem e datas, para LinkedIn e currículo  |
-| GET, PUT           | `/admin/site`                | lê e substitui a configuração da home                            |
-| POST               | `/admin/media/presign`       | cria a URL de upload direto ao S3                                |
-| POST               | `/admin/media/:id/confirm`   | valida o arquivo enviado e o publica                             |
-| GET, DELETE        | `/admin/media/:id`           | lê ou apaga uma imagem (409 se algum post a usa)                 |
-| GET                | `/admin/dashboard`           | totais, visitas dos últimos 30 dias e posts mais vistos          |
+| Método             | Caminho                            | Faz                                                              |
+| ------------------ | ---------------------------------- | ---------------------------------------------------------------- |
+| GET                | `/health`                          | responde `{ "status": "ok" }`                                    |
+| POST               | `/auth/login`                      | login (5 por minuto)                                             |
+| POST               | `/auth/refresh`                    | troca o refresh token por um access token novo                   |
+| POST               | `/auth/login/two-factor`           | segundo passo do login, com o código do app ou de recuperação    |
+| POST               | `/auth/logout`                     | revoga a sessão                                                  |
+| GET                | `/posts`                           | publicados: `page`, `limit`, `q`, `tag`, `from`, `to` e `order`  |
+| GET                | `/posts/:slug`                     | post publicado com seções, blocos, referências, capa e posição   |
+| GET                | `/tags`                            | tags com posts publicados e a contagem                           |
+| GET                | `/site`                            | textos da home, rodapé e post em destaque                        |
+| POST               | `/analytics/views/:slug`           | conta uma visita (30 por minuto por IP)                          |
+| GET                | `/analytics/popular`               | posts mais vistos                                                |
+| GET                | `/admin/posts`                     | posts com `status` e `q`, visitas por post e contagem por status |
+| POST               | `/admin/posts`                     | cria um rascunho; o slug sai do título                           |
+| GET, PATCH, DELETE | `/admin/posts/:id`                 | lê, edita (`null` limpa um campo) ou apaga um post               |
+| PUT                | `/admin/posts/:id/content`         | substitui seções, blocos e referências                           |
+| PUT                | `/admin/posts/:id/tags`            | define as tags do post                                           |
+| POST               | `/admin/posts/:id/publish`         | publica (precisa de pelo menos um bloco)                         |
+| POST               | `/admin/posts/:id/unpublish`       | volta para rascunho                                              |
+| POST               | `/admin/posts/:id/linkedin`        | texto para o LinkedIn, com `mode` `ai` ou `template`             |
+| GET, POST          | `/admin/tags`                      | lista e cria tags                                                |
+| PATCH, DELETE      | `/admin/tags/:id`                  | renomeia e apaga uma tag                                         |
+| GET                | `/admin/skills`                    | tags estudadas, com contagem e datas, para LinkedIn e currículo  |
+| GET                | `/admin/two-factor`                | status do 2FA e códigos de recuperação restantes                 |
+| POST               | `/admin/two-factor/setup`          | confere a senha e cria o segredo (QR code)                       |
+| POST               | `/admin/two-factor/enable`         | ativa com um código do app e devolve os códigos de recuperação   |
+| POST               | `/admin/two-factor/disable`        | desativa com senha e código                                      |
+| POST               | `/admin/two-factor/recovery-codes` | troca os códigos de recuperação                                  |
+| GET, PUT           | `/admin/site`                      | lê e substitui a configuração da home                            |
+| POST               | `/admin/media/presign`             | cria a URL de upload direto ao S3                                |
+| POST               | `/admin/media/:id/confirm`         | valida o arquivo enviado e o publica                             |
+| GET, DELETE        | `/admin/media/:id`                 | lê ou apaga uma imagem (409 se algum post a usa)                 |
+| GET                | `/admin/dashboard`                 | totais, visitas dos últimos 30 dias e posts mais vistos          |
 
 ### Filtros da lista pública
 
@@ -139,6 +156,8 @@ O schema fica em [`src/db/schema.ts`](src/db/schema.ts), com as tabelas nomeadas
 | Tabela             | Guarda                                                               |
 | ------------------ | -------------------------------------------------------------------- |
 | `sessions`         | sessões de login e o hash do refresh token                           |
+| `two_factor`       | segredo cifrado do app autenticador e tentativas erradas             |
+| `recovery_codes`   | hash dos códigos de recuperação do 2FA                               |
 | `posts`            | slug, título, resumo, status, período estudado, capa                 |
 | `sections`         | seções de um post, com rótulo, título e posição                      |
 | `blocks`           | blocos de uma seção; blocos com o mesmo `group_id` ficam lado a lado |
@@ -170,7 +189,7 @@ Cada domínio fica em `src/modules/<dominio>/`, com dependência em uma direçã
 | `<dominio>.repository.ts` | consultas Drizzle                 |
 | `<dominio>.dto.ts`        | schemas Zod de entrada e saída    |
 
-Módulos: `auth`, `health`, `tags`, `posts`, `linkedin`, `site`, `media` e `analytics`. O código compartilhado fica em `src/shared`, os plugins em `src/plugins` e a configuração em `src/config`. Os módulos são registrados em `src/app.ts`.
+Módulos: `auth`, `health`, `tags`, `posts`, `linkedin`, `two-factor`, `site`, `media` e `analytics`. O código compartilhado fica em `src/shared`, os plugins em `src/plugins` e a configuração em `src/config`. Os módulos são registrados em `src/app.ts`.
 
 ## Deploy (Railway)
 

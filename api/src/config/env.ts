@@ -30,6 +30,12 @@ const envSchema = z.object({
     .url({ protocol: /^https?$/ })
     .transform((value) => value.replace(/\/+$/, ''))
     .optional(),
+  // Cifra o segredo do app autenticador no banco. Sem ela, não dá para ativar o 2FA.
+  TOTP_ENCRYPTION_KEY: z
+    .string()
+    .transform((value) => Buffer.from(value, 'base64'))
+    .refine((key) => key.length === 32, 'Must be 32 bytes encoded in base64')
+    .optional(),
   AI_BASE_URL: z
     .url({ protocol: /^https?$/ })
     .transform((value) => value.replace(/\/+$/, ''))

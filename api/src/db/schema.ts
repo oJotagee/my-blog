@@ -181,3 +181,22 @@ export const siteSettingSchema = pgTable('site_settings', {
   home: jsonb('home').$type<Record<string, unknown>>().notNull().default({}),
   ...timestamps,
 })
+
+// Uma linha só, como site_settings: o blog tem um único administrador.
+export const twoFactorSchema = pgTable('two_factor', {
+  id: varchar('id', { length: 16 }).primaryKey().default('main'),
+  secret: text('secret'),
+  pendingSecret: text('pending_secret'),
+  enabledAt: timestamp('enabled_at', { withTimezone: true }),
+  lastStep: integer('last_step'),
+  failedAttempts: integer('failed_attempts').notNull().default(0),
+  lockedUntil: timestamp('locked_until', { withTimezone: true }),
+  ...timestamps,
+})
+
+export const recoveryCodeSchema = pgTable('recovery_codes', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  codeHash: text('code_hash').notNull().unique('recovery_codes_code_hash_unique'),
+  usedAt: timestamp('used_at', { withTimezone: true }),
+  ...timestamps,
+})

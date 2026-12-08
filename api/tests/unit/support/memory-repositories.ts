@@ -1,7 +1,6 @@
 import { spyOn } from 'bun:test'
 import { randomUUID } from 'node:crypto'
-
-import type { BlockMeta } from '../../../src/db/schema'
+import type { BlockMeta, twoFactorSchema } from '../../../src/db/schema'
 import { analyticsRepository } from '../../../src/modules/analytics/analytics.repository'
 import { authRepository } from '../../../src/modules/auth/auth.repository'
 import {
@@ -12,6 +11,7 @@ import {
 } from '../../../src/modules/posts/posts.repository'
 import { siteRepository } from '../../../src/modules/site/site.repository'
 import { tagsRepository } from '../../../src/modules/tags/tags.repository'
+import { twoFactorRepository } from '../../../src/modules/two-factor/two-factor.repository'
 import { buildPost } from './builders'
 
 export type Session = {
@@ -79,6 +79,8 @@ export function useInMemoryRepositories() {
     media: [] as Media[],
     views: [] as { postId: string; date: string; views: number }[],
     site: undefined as Record<string, unknown> | undefined,
+    twoFactor: undefined as typeof twoFactorSchema.$inferSelect | undefined,
+    recoveryCodes: [] as { codeHash: string; usedAt: Date | null }[],
   }
 
   spyOn(authRepository, 'createSession').mockImplementation(async (data) => {
@@ -463,6 +465,139 @@ export function useInMemoryRepositories() {
       if (post) post.updatedAt = new Date()
     },
   )
+
+  const factor = () => store.twoFactor
+
+  // A espera imita a ida ao banco: sem ela, pedidos simultâneos nunca se intercalariam.
+  spyOn(twoFactorRepository, 'find').mockImplementation(async () => {
+    await Bun.sleep(5)
+
+    return factor()
+  })
+
+  spyOn(twoFactorRepository, 'countRecoveryCodesLeft').mockImplementation(
+    async () => store.recoveryCodes.filter((code) => !code.usedAt).length,
+  )
+
+  spyOn(twoFactorRepository, 'savePendingSecret').mockImplementation(async (pendingSecret) => {
+    const row = factor()
+
+    if (row?.enabledAt) return false
+
+    store.twoFactor = {
+      id: 'main',
+      secret: null,
+      enabledAt: null,
+      lastStep: null,
+      failedAttempts: 0,
+      lockedUntil: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      ...row,
+      pendingSecret,
+    }
+
+    return true
+  })
+
+  spyOn(twoFactorRepository, 'enable').mockImplementation(
+    async (pendingSecret, step, codeHashes, keepSessionId) => {
+      const row = factor()
+
+      if (!row || row.enabledAt || row.pendingSecret !== pendingSecret) return false
+
+      Object.assign(row, {
+        secret: pendingSecret,
+        pendingSecret: null,
+        enabledAt: new Date(),
+        lastStep: step,
+        failedAttempts: 0,
+        lockedUntil: null,
+      })
+
+      store.recoveryCodes = codeHashes.map((codeHash) => ({ codeHash, usedAt: null }))
+
+      for (const session of store.sessions) {
+        if (session.id !== keepSessionId && !session.revokedAt) session.revokedAt = new Date()
+      }
+
+      return true
+    },
+  )
+
+  spyOn(twoFactorRepository, 'consumeStep').mockImplementation(async (secret, step) => {
+    const row = factor()
+
+    if (!row || row.secret !== secret || (row.lastStep !== null && row.lastStep >= step)) {
+      return false
+    }
+
+    row.lastStep = step
+
+    return true
+  })
+
+  spyOn(twoFactorRepository, 'useRecoveryCode').mockImplementation(async (codeHash) => {
+    const code = store.recoveryCodes.find((item) => item.codeHash === codeHash && !item.usedAt)
+
+    if (!code || !factor()?.enabledAt) return false
+
+    code.usedAt = new Date()
+
+    return true
+  })
+
+  // Espera, depois lê e grava de uma vez: atômico como o UPDATE do banco.
+  spyOn(twoFactorRepository, 'claimAttempt').mockImplementation(
+    async (maxAttempts, lockMinutes) => {
+      await Bun.sleep(5)
+
+      const row = factor()
+
+      if (!row?.enabledAt || (row.lockedUntil && row.lockedUntil > new Date())) return false
+
+      const reachesLimit = row.failedAttempts + 1 >= maxAttempts
+
+      row.failedAttempts = reachesLimit ? 0 : row.failedAttempts + 1
+
+      row.lockedUntil = reachesLimit ? new Date(Date.now() + lockMinutes * 60_000) : null
+
+      return true
+    },
+  )
+
+  spyOn(twoFactorRepository, 'clearFailures').mockImplementation(async () => {
+    const row = factor()
+
+    if (row) Object.assign(row, { failedAttempts: 0, lockedUntil: null })
+  })
+
+  spyOn(twoFactorRepository, 'replaceRecoveryCodes').mockImplementation(
+    async (secret, codeHashes) => {
+      if (factor()?.secret !== secret) return
+
+      store.recoveryCodes = codeHashes.map((codeHash) => ({ codeHash, usedAt: null }))
+    },
+  )
+
+  spyOn(twoFactorRepository, 'disable').mockImplementation(async (secret) => {
+    const row = factor()
+
+    if (!row || row.secret !== secret) return false
+
+    Object.assign(row, {
+      secret: null,
+      pendingSecret: null,
+      enabledAt: null,
+      lastStep: null,
+      failedAttempts: 0,
+      lockedUntil: null,
+    })
+
+    store.recoveryCodes = []
+
+    return true
+  })
 
   return store
 }

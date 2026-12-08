@@ -9,6 +9,7 @@ import { adminMediaRoutes } from './modules/media/media.routes'
 import { adminPostsRoutes, postsRoutes } from './modules/posts/posts.routes'
 import { adminSiteRoutes, siteRoutes } from './modules/site/site.routes'
 import { adminTagsRoutes, tagsRoutes } from './modules/tags/tags.routes'
+import { adminTwoFactorRoutes } from './modules/two-factor/two-factor.routes'
 import { authPlugin } from './plugins/auth'
 import { registerCache } from './plugins/cache'
 import { registerErrorHandler } from './plugins/error-handler'
@@ -60,6 +61,7 @@ export function buildApp() {
   app.register(adminAnalyticsRoutes, { prefix: '/admin' })
   app.register(adminMediaRoutes, { prefix: '/admin' })
   app.register(adminLinkedInRoutes, { prefix: '/admin' })
+  app.register(adminTwoFactorRoutes, { prefix: '/admin' })
   app.register(siteRoutes, { prefix: '/site' })
   app.register(adminSiteRoutes, { prefix: '/admin' })
 

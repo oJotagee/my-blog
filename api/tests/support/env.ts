@@ -8,6 +8,8 @@ process.env.JWT_SECRET = 'test-secret-with-at-least-32-characters'
 
 process.env.INTERNAL_API_SECRET = 'test-internal-secret-with-32-characters'
 
+process.env.TOTP_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString('base64')
+
 process.env.CORS_ORIGIN = 'http://localhost:3000'
 
 process.env.ADMIN_EMAIL = 'admin@example.com'

@@ -4,7 +4,9 @@ import { env } from '../../config/env'
 import { UnauthorizedError } from '../../shared/errors'
 import { verifyPassword } from '../../shared/password'
 import { createRefreshToken, parseRefreshToken, secretMatchesHash } from '../../shared/token'
-import type { LoginBody } from './auth.dto'
+import { createChallenge, isChallengeValid } from '../two-factor/two-factor.challenge'
+import { twoFactorService } from '../two-factor/two-factor.service'
+import type { LoginBody, TwoFactorLoginBody } from './auth.dto'
 import { authRepository } from './auth.repository'
 
 function refreshTokenExpiresAt() {
@@ -15,6 +17,23 @@ function isSessionActive(session: { revokedAt: Date | null; expiresAt: Date }) {
   return !session.revokedAt && session.expiresAt > new Date()
 }
 
+async function openSession(userAgent: string | null) {
+  const sessionId = randomUUID()
+
+  const { token, secretHash } = createRefreshToken(sessionId)
+
+  const expiresAt = refreshTokenExpiresAt()
+
+  await authRepository.createSession({
+    id: sessionId,
+    refreshTokenHash: secretHash,
+    expiresAt,
+    userAgent,
+  })
+
+  return { sessionId, refreshToken: token, refreshTokenExpiresAt: expiresAt }
+}
+
 export const authService = {
   async login({ email, password }: LoginBody, userAgent: string | null = null) {
     const isValid = await verifyPassword(password, env.ADMIN_PASSWORD_HASH)
@@ -23,20 +42,31 @@ export const authService = {
       throw new UnauthorizedError('Invalid email or password')
     }
 
-    const sessionId = randomUUID()
+    // Com o 2FA ativo, a senha certa só abre o segundo passo.
+    if (await twoFactorService.isEnabled()) return { challengeToken: createChallenge() }
 
-    const { token, secretHash } = createRefreshToken(sessionId)
+    const session = await openSession(userAgent)
 
-    const expiresAt = refreshTokenExpiresAt()
+    // O 2FA pode ter sido ativado entre a conferência e a sessão nova.
+    if (await twoFactorService.isEnabled()) {
+      await authRepository.revokeSession(session.sessionId)
 
-    await authRepository.createSession({
-      id: sessionId,
-      refreshTokenHash: secretHash,
-      expiresAt,
-      userAgent,
-    })
+      return { challengeToken: createChallenge() }
+    }
 
-    return { sessionId, refreshToken: token, refreshTokenExpiresAt: expiresAt }
+    return session
+  },
+
+  async loginWithTwoFactor(
+    { challengeToken, ...factor }: TwoFactorLoginBody,
+    userAgent: string | null = null,
+  ) {
+    if (!isChallengeValid(challengeToken))
+      throw new UnauthorizedError('Two-factor challenge expired')
+
+    await twoFactorService.verifyLogin(factor)
+
+    return openSession(userAgent)
   },
 
   async refresh(refreshToken: string | undefined) {

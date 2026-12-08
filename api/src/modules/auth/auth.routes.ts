@@ -4,7 +4,7 @@ import { z } from 'zod'
 
 import { env } from '../../config/env'
 import { authRateLimit } from '../../plugins/security'
-import { accessTokenResponse, loginBody } from './auth.dto'
+import { accessTokenResponse, loginBody, loginResponse, twoFactorLoginBody } from './auth.dto'
 import { authService } from './auth.service'
 
 const REFRESH_COOKIE = 'refreshToken'
@@ -37,13 +37,43 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
         tags: ['Auth'],
         summary: 'Authenticate the admin with email and password',
         description:
-          'Returns the access token and sets the refresh token in an httpOnly cookie. The web sends the browser user agent in x-client-user-agent.',
+          'Returns the access token and sets the refresh token in an httpOnly cookie. With two-factor authentication enabled, returns a challenge for /auth/login/two-factor instead. The web sends the browser user agent in x-client-user-agent.',
         body: loginBody,
+        response: { 200: loginResponse },
+      },
+    },
+    async (request, reply) => {
+      const result = await authService.login(request.body, readUserAgent(request))
+
+      if ('challengeToken' in result) {
+        return { twoFactorRequired: true as const, challengeToken: result.challengeToken }
+      }
+
+      const session = result
+
+      setRefreshCookie(reply, session.refreshToken, session.refreshTokenExpiresAt)
+
+      const accessToken = app.jwt.sign({ sub: ADMIN_SUBJECT, sid: session.sessionId })
+
+      return { accessToken }
+    },
+  )
+
+  app.post(
+    '/login/two-factor',
+    {
+      config: { rateLimit: authRateLimit.twoFactor },
+      schema: {
+        tags: ['Auth'],
+        summary: 'Finish the login with a two-factor code',
+        description:
+          'Takes the challenge from /auth/login and a code from the app or a recovery code. Five wrong codes lock this step for 15 minutes.',
+        body: twoFactorLoginBody,
         response: { 200: accessTokenResponse },
       },
     },
     async (request, reply) => {
-      const session = await authService.login(request.body, readUserAgent(request))
+      const session = await authService.loginWithTwoFactor(request.body, readUserAgent(request))
 
       setRefreshCookie(reply, session.refreshToken, session.refreshTokenExpiresAt)
 
