@@ -1,9 +1,10 @@
 'use client'
 
 import { cn } from 'cn'
-import { CircleUserRoundIcon, LogOutIcon } from 'lucide-react'
+import { CircleUserRoundIcon, LogOutIcon, ShieldCheckIcon } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useState } from 'react'
 
 import {
   Popover,
@@ -23,6 +24,8 @@ const IDLE = 'text-muted-foreground hover:text-foreground'
 
 export function PanelDock({ email }: { email: string }) {
   const pathname = usePathname()
+
+  const [accountOpen, setAccountOpen] = useState(false)
 
   return (
     <nav
@@ -49,7 +52,7 @@ export function PanelDock({ email }: { email: string }) {
         })}
         <li aria-hidden="true" className="h-8 w-px bg-line-strong" />
         <li>
-          <Popover>
+          <Popover open={accountOpen} onOpenChange={setAccountOpen}>
             <PopoverTrigger
               aria-label="Conta"
               className={cn(
@@ -72,6 +75,14 @@ export function PanelDock({ email }: { email: string }) {
                 <PopoverTitle className="text-xs">Administrador</PopoverTitle>
                 <PopoverDescription className="truncate text-xs">{email}</PopoverDescription>
               </div>
+              <Link
+                href="/painel/seguranca"
+                onClick={() => setAccountOpen(false)}
+                className="flex h-12 w-full items-center justify-between px-4 text-sm outline-none transition-colors hover:bg-white/10 focus-visible:bg-white/10 active:bg-white/15 border-b border-white/10"
+              >
+                Segurança
+                <ShieldCheckIcon aria-hidden="true" className="size-4" />
+              </Link>
               <form action={logout}>
                 <button
                   type="submit"

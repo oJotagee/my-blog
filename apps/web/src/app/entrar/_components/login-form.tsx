@@ -14,11 +14,26 @@ import {
 } from '@/components/ui/input-group'
 
 import { login } from '../actions'
+import { TwoFactorStep } from './two-factor-step'
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(login, {})
 
   const [visible, setVisible] = useState(false)
+
+  // "Voltar" esconde o desafio aberto sem precisar de outro pedido ao servidor.
+  const [dismissed, setDismissed] = useState<string>()
+
+  if (state.twoFactor && state.twoFactor !== dismissed) {
+    return (
+      <TwoFactorStep
+        key={state.twoFactor}
+        challengeToken={state.twoFactor}
+        email={state.email ?? ''}
+        onBack={() => setDismissed(state.twoFactor)}
+      />
+    )
+  }
 
   const invalid = Boolean(state.error)
 

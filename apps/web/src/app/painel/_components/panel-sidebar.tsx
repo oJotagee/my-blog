@@ -1,6 +1,6 @@
 'use client'
 
-import { LogOutIcon } from 'lucide-react'
+import { LogOutIcon, ShieldCheckIcon } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -61,6 +61,17 @@ export function PanelSidebar({ email }: { email: string }) {
           <p className="text-xs font-medium">Administrador</p>
           <p className="truncate text-xs text-faint">{email}</p>
         </div>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              isActive={pathname === '/painel/seguranca'}
+              render={<Link href="/painel/seguranca" />}
+            >
+              <ShieldCheckIcon />
+              <span>Segurança</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
         <form action={logout}>
           <SidebarMenu>
             <SidebarMenuItem>
